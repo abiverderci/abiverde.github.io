@@ -1,25 +1,63 @@
----
-permalink: /404.html
-layout: default
----
+<!DOCTYPE html><html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><script>(() => {
+  const root = document.documentElement;
+  const read = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+  const save = (key, value) => { try { localStorage.setItem(key, value); } catch { /* lasts for this page only */ } };
+  const theme = read('theme');
+  if (theme === 'umbra' || theme === 'lumen') root.dataset.theme = theme;
+  if (read('reader') === 'on') root.dataset.reader = 'on';
 
-<style type="text/css" media="screen">
-  .container {
-    margin: 10px auto;
-    max-width: 600px;
-    text-align: center;
-  }
-  h1 {
-    margin: 30px 0;
-    font-size: 4em;
-    line-height: 1;
-    letter-spacing: -1px;
-  }
-</style>
-
-<div class="container">
-  <h1>404</h1>
-
-  <p><strong>Page not found :(</strong></p>
-  <p>The requested page could not be found.</p>
-</div>
+  const light = matchMedia('(prefers-color-scheme: light)');
+  const current = () => root.dataset.theme || (light.matches ? 'lumen' : 'umbra');
+  const paint = () => {
+    document.querySelectorAll('[data-theme-choice]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === current())));
+    document.querySelectorAll('[data-toggle="reader"]').forEach((button) => {
+      const on = root.dataset.reader === 'on';
+      button.setAttribute('aria-pressed', String(on));
+      button.querySelector('[data-state]').textContent = on ? 'on' : 'off';
+    });
+  };
+  // Back and Forward can restore this page from memory (bfcache), so re-read the saved settings.
+  addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    const saved = read('theme');
+    if (saved === 'umbra' || saved === 'lumen') root.dataset.theme = saved; else delete root.dataset.theme;
+    if (read('reader') === 'on') root.dataset.reader = 'on'; else delete root.dataset.reader;
+    paint();
+  });
+  addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-toggles]').forEach((group) => { group.hidden = false; });
+    paint();
+    light.addEventListener('change', paint);
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-theme-choice], [data-toggle]');
+      if (!button) return;
+      if (button.dataset.themeChoice) save('theme', (root.dataset.theme = button.dataset.themeChoice));
+      else save('reader', (root.dataset.reader = root.dataset.reader === 'on' ? 'off' : 'on'));
+      paint();
+    });
+  });
+})();
+</script>
+<title>Page not found · Abigail Green</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/Base.kvogyCWB.css"><style>.foot .sig{align-self:flex-end;width:56px;height:48px;margin-top:calc(-48px - 1rem)}.foot .w>p{padding-right:72px}@media (min-width:1025px){.foot .sig{width:112px;height:96px;margin-top:calc(-96px - 1rem)}}[data-reader=on] .foot .sig{display:none}[data-reader=on] .foot .w>p{padding-right:0}.polaroid .slot .watermark{width:70%;height:auto;aspect-ratio:auto;object-fit:contain;filter:none;opacity:.16}</style></head>
+<body><a class="skip m" href="#main">Skip to content</a><aside class="strip" aria-label="Site notice"><div class="w m"><span>Independent work · views my own</span><a href="#display" data-toggles hidden style="color:inherit;padding-block:.35rem;margin-block:-.35rem">Display settings</a></div></aside>
+<header class="w head"><a class="d wordmark" href="/">Abigail Green<span class="accent">.</span></a></header>
+<main id="main" tabindex="-1">
+<section class="w hero"><div class="stack"><h1>Page not found</h1>
+<p class="lead">There’s nothing at that address.</p>
+<div class="btns"><a class="btn m" href="/">Home</a></div>
+</div><div class="portrait" aria-hidden="true"><figure class="polaroid" style="--tilt:2deg"><div class="slot"><img class="watermark" src="/assets/img/abi-mark-one-colour-inline.svg" alt="" aria-hidden="true" width="1205" height="1042"></div></figure></div></section>
+<section class="tear dark"><div class="w split closing" style="padding-block:5.5rem 3rem"><div class="stack"><h2>About</h2>
+<p class="lead">At the keyboard, I’m a neurodivergent systems architect and advocate. Away from it, I’m a parent and an unapologetic geek. You’ll usually find me in Minecraft, behind a camera, or deep in anything sci-fi.</p>
+</div><div class="stack" id="book"><h2>Work with me</h2>
+<p class="lead">Need a talk, a workshop, or an article? Tell me who it’s for, when you need it, any access needs, and what you want people to do differently afterwards. I’ll tell you if I’m your person (and I’ll probably have ideas either way).</p>
+<a class="d h-row" href="mailto:abiverderci@gmail.com">abiverderci@gmail.com</a></div></div></section>
+</main>
+<footer class="foot"><div class="w m"><div class="chips" id="display" tabindex="-1" role="group" aria-label="Display settings" data-toggles hidden><button type="button" class="chip m" data-theme-choice="umbra" aria-pressed="false">Umbra · dark</button><button type="button" class="chip m" data-theme-choice="lumen" aria-pressed="false">Lumen · light</button><button type="button" class="chip m" data-toggle="reader" aria-pressed="false">Easier reading<span aria-hidden="true">: <span data-state>off</span></span></button></div><div class="links"><a href="mailto:abiverderci@gmail.com">abiverderci@gmail.com</a><a href="https://www.linkedin.com/in/abiverde">LinkedIn</a><a href="https://github.com/abiverderci">GitHub</a><a href="https://speakerdeck.com/abiverde">Speaker Deck</a><a href="https://medium.com/@abiverde">Medium</a><a href="https://abiverde.substack.com/">Substack</a></div><p>Independent speaking, writing, and advocacy — views are my own.</p><p>I don’t use cookies, because your privacy is more important than my metrics.</p>
+<img class="sig" src="/assets/img/abi-mark-umbra.svg" alt="Abi" width="56" height="48"></div></footer>
+</body></html>

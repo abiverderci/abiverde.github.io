@@ -10,84 +10,148 @@
   if (read('reader') === 'on') root.dataset.reader = 'on';
 
   const light = matchMedia('(prefers-color-scheme: light)');
-  const isOn = { theme: () => (root.dataset.theme ? root.dataset.theme === 'umbra' : !light.matches), reader: () => root.dataset.reader === 'on' };
-  const flip = {
-    theme: () => save('theme', (root.dataset.theme = isOn.theme() ? 'lumen' : 'umbra')),
-    reader: () => save('reader', (root.dataset.reader = isOn.reader() ? 'off' : 'on')),
+  const current = () => root.dataset.theme || (light.matches ? 'lumen' : 'umbra');
+  const paint = () => {
+    document.querySelectorAll('[data-theme-choice]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.themeChoice === current())));
+    document.querySelectorAll('[data-toggle="reader"]').forEach((button) => {
+      const on = root.dataset.reader === 'on';
+      button.setAttribute('aria-pressed', String(on));
+      button.querySelector('[data-state]').textContent = on ? 'on' : 'off';
+    });
   };
-  const paint = () => document.querySelectorAll('[data-toggle]').forEach((button) => {
-    const on = isOn[button.dataset.toggle]();
-    button.setAttribute('aria-pressed', String(on));
-    button.querySelector('[data-state]').textContent = on ? 'on' : 'off';
+  // Back and Forward can restore this page from memory (bfcache), so re-read the saved settings.
+  addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    const saved = read('theme');
+    if (saved === 'umbra' || saved === 'lumen') root.dataset.theme = saved; else delete root.dataset.theme;
+    if (read('reader') === 'on') root.dataset.reader = 'on'; else delete root.dataset.reader;
+    paint();
   });
   addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-toggles]').forEach((group) => { group.hidden = false; });
     paint();
     light.addEventListener('change', paint);
     document.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-toggle]');
-      if (button) { flip[button.dataset.toggle](); paint(); }
+      const button = event.target.closest('[data-theme-choice], [data-toggle]');
+      if (!button) return;
+      if (button.dataset.themeChoice) save('theme', (root.dataset.theme = button.dataset.themeChoice));
+      else save('reader', (root.dataset.reader = root.dataset.reader === 'on' ? 'off' : 'on'));
+      paint();
     });
   });
 })();
 </script>
-<link rel="preload" as="image" type="image/webp" imagesrcset="/photos/portrait-brick-02-600.webp 600w, /photos/portrait-brick-02-1200.webp 1200w" imagesizes="(max-width: 420px) 78vw, 320px" fetchpriority="high">
-<title>Abi Green · Talks, workshops, and essays</title>
-<meta name="description" content="Systems architect, advocate, writer, and speaker with more than 25 years’ experience building for the web. My key focuses are security, performance, reliability, and observability, and then features and design. I give talks, run workshops, and write essays.">
+<link rel="preload" as="image" type="image/webp" imagesrcset="/photos/portrait-brick-02-600.webp 600w, /photos/portrait-brick-02-800.webp 800w, /photos/portrait-brick-02-960.webp 960w, /photos/portrait-brick-02-1200.webp 1200w" imagesizes="(min-width: 924px) 270px, (min-width: 504px) 370px, calc(100vw - 134px)" fetchpriority="high">
+<link rel="preload" href="/static/vollkorn-latin-500-italic.BKVkbYgB.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/vollkorn-latin-400-normal.BaltSqSR.woff2" as="font" type="font/woff2" crossorigin>
+<title>Abigail Green · Talks, workshops, and essays</title>
+<meta name="description" content="Abigail Green is a neurodivergent systems architect, writer, and speaker. Talks, workshops, and essays on LGBTQIA+ advocacy, neurodiversity, observability, and AI.">
 <link rel="canonical" href="https://abiver.de/">
-<meta property="og:title" content="Abi Green · Talks, workshops, and essays">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Abigail Green · Talks, workshops, and essays">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://abiver.de/">
-<meta property="og:description" content="Systems architect, advocate, writer, and speaker with more than 25 years’ experience building for the web. My key focuses are security, performance, reliability, and observability, and then features and design. I give talks, run workshops, and write essays.">
-<link rel="stylesheet" href="/static/Base.kvogyCWB.css"></head>
-<body><a class="skip m" href="#main">Skip to content</a><div class="strip"><div class="w m"><span>Independent work · views my own</span></div></div>
-<header class="w head"><a class="d wordmark" href="/">Abi Green<span class="accent">.</span></a></header>
+<meta property="og:site_name" content="Abigail Green">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://abiver.de/photos/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Abigail Green: talks, workshops, and essays, beside a portrait of Abi">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Systems architect, advocate, writer, and speaker. LGBTQIA+, mental health, and neurodiversity. Coding standards, observability, and AI.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://abiver.de/#website",
+      "url": "https://abiver.de/",
+      "name": "Abigail Green",
+      "alternateName": "Abi Green",
+      "inLanguage": "en-GB",
+      "publisher": { "@id": "https://abiver.de/#person" }
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://abiver.de/#profile",
+      "url": "https://abiver.de/",
+      "name": "Abigail Green · Talks, workshops, and essays",
+      "inLanguage": "en-GB",
+      "dateModified": "2026-12-25",
+      "isPartOf": { "@id": "https://abiver.de/#website" },
+      "mainEntity": { "@id": "https://abiver.de/#person" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://abiver.de/#person",
+      "name": "Abigail Green",
+      "alternateName": "Abi Green",
+      "url": "https://abiver.de/",
+      "image": "https://abiver.de/photos/portrait-brick-02-1200.jpg",
+      "jobTitle": "Systems architect",
+      "description": "Neurodivergent systems architect, advocate, writer, and speaker with over 25 years’ experience building for the web.",
+      "knowsAbout": ["LGBTQIA+ advocacy", "Mental health", "Neurodiversity", "Coding standards", "Observability", "Artificial intelligence", "Ecommerce"],
+      "sameAs": [
+        "https://www.linkedin.com/in/abiverde",
+        "https://github.com/abiverderci",
+        "https://speakerdeck.com/abiverde",
+        "https://medium.com/@abiverde",
+        "https://abiverde.substack.com/"
+      ]
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="/static/Base.kvogyCWB.css">
+<style>.hero>.portrait{flex:0 1 25rem;max-width:min(25rem, calc(100% - 3.5rem));margin:2.25rem auto}.portrait .bracket-a{top:-32px}.portrait .bracket-b{bottom:-34px}</style><style>.foot .sig{align-self:flex-end;width:56px;height:48px;margin-top:calc(-48px - 1rem)}.foot .w>p{padding-right:72px}@media (min-width:1025px){.foot .sig{width:112px;height:96px;margin-top:calc(-96px - 1rem)}}[data-reader=on] .foot .sig{display:none}[data-reader=on] .foot .w>p{padding-right:0}</style></head>
+<body><a class="skip m" href="#main">Skip to content</a><aside class="strip" aria-label="Site notice"><div class="w m"><span>Independent work · views my own</span><a href="#display" data-toggles hidden style="color:inherit;padding-block:.35rem;margin-block:-.35rem">Display settings</a></div></aside>
+<header class="w head"><a class="d wordmark" href="/">Abigail Green<span class="accent">.</span></a></header>
 <main id="main" tabindex="-1">
 <section class="w hero"><div class="stack"><h1>Hi, I’m <span class="accent">Abi</span>.</h1>
-<p class="lead">Systems architect, advocate, writer, and speaker with more than 25 years’ experience building for the web. My key focuses are security, performance, reliability, and observability, and then features and design. I give talks, run workshops, and write essays.</p>
-<div class="btns"><a class="btn m" href="#book">Book Abi</a></div>
+<p class="lead">Neurodivergent systems architect, advocate, writer, and speaker with over 25 years’ experience building for the web. My focus is security, performance, reliability, and observability. I give talks, run workshops, and write essays about the things that matter to me.</p>
+<div class="btns"><a class="btn m" href="#book">Work with me</a></div>
 <p class="m muted">15+ years in ecommerce · UK-based · In person or online</p>
-</div><div class="portrait"><div class="bracket bracket-a" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 10 10"><path d="M5 0 6 4 10 5 6 6 5 10 4 6 0 5 4 4Z" fill="currentColor"></path></svg></div><div class="bracket bracket-b" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 10 10"><path d="M5 0 6 4 10 5 6 6 5 10 4 6 0 5 4 4Z" fill="currentColor"></path></svg></div><figure class="polaroid" style="--tilt:2deg"><picture><source type="image/webp" srcset="/photos/portrait-brick-02-600.webp 600w, /photos/portrait-brick-02-1200.webp 1200w" sizes="(max-width: 420px) 78vw, 320px"><img src="/photos/portrait-brick-02-1200.jpg" alt="Abi Green smiling in front of a brick wall, short dark hair, green headband, olive top, and a grey cardigan." width="1200" height="1500" loading="eager" decoding="async"></picture><figcaption class="m">Fig. 1</figcaption></figure>
+</div><div class="portrait"><div class="bracket bracket-a" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 10 10"><path d="M5 0 6 4 10 5 6 6 5 10 4 6 0 5 4 4Z" fill="currentColor"></path></svg></div><div class="bracket bracket-b" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 10 10"><path d="M5 0 6 4 10 5 6 6 5 10 4 6 0 5 4 4Z" fill="currentColor"></path></svg></div><figure class="polaroid" style="--tilt:2deg"><picture><source type="image/webp" srcset="/photos/portrait-brick-02-600.webp 600w, /photos/portrait-brick-02-800.webp 800w, /photos/portrait-brick-02-960.webp 960w, /photos/portrait-brick-02-1200.webp 1200w" sizes="(min-width: 924px) 270px, (min-width: 504px) 370px, calc(100vw - 134px)"><img src="/photos/portrait-brick-02-1200.jpg" alt="Abigail Green smiling in front of a brick wall, short dark hair, green headband, olive top, and a grey cardigan." width="1200" height="1500" loading="eager" decoding="async"></picture><figcaption class="m">Oh look, it’s me</figcaption></figure>
 </div></section>
 <div class="w star" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 10 10"><path d="M5 0 6 4 10 5 6 6 5 10 4 6 0 5 4 4Z" fill="currentColor"></path></svg></div>
 <section class="w section split"><div class="stack" style="--gap:1rem"><p class="m tag">Track 01 · Advocacy</p>
 <h2>LGBTQIA+, mental health, and neurodiversity</h2>
-<p>I write and speak about these from my own experience. These essays show what I cover.</p>
-</div><div class="film"><ul><li><span class="m date">Feb</span><span class="d">LGBTQ+ History Month</span><a href="https://groundedhr.co.uk/how-to-be-an-ally">How To Be An Ally In A Shifting Employer Landscape</a></li>
-<li><span class="m date">Feb</span><span class="d">Eating Disorders Awareness Week</span><a href="https://abiverde.substack.com/p/eating-disorders-awareness-week">Eating Disorders Awareness Week</a></li>
-<li><span class="m date">08 Mar</span><span class="d">International Women’s Day</span><a href="https://medium.com/@abiverde/on-privilege-international-womens-day-2026-86f48a066c78">On Privilege: International Women’s Day 2026</a></li>
-<li><span class="m date">31 Mar</span><span class="d">Trans Day of Visibility</span><a href="https://medium.com/@abiverde/im-visible-because-others-can-t-be-tdov-2026-b7aa259d6065">I’m Visible Because Others Can’t Be: TDoV 2026</a></li>
-<li><span class="m date">02 Apr</span><span class="d">World Autism Awareness Day</span><a href="https://www.linkedin.com/pulse/world-autism-awareness-day-2026-abigail-green-aw0ye/">World Autism Awareness Day 2026</a></li>
-<li><span class="m date">Jun</span><span class="d">Pride Month</span><a href="https://groundedhr.co.uk/musings-of-a-trans-woman-in-tech">Musings of a Trans Woman in Tech</a></li>
+<p>As a queer, AuDHD trans woman in tech, it’s impossible to separate the work from everything around it. So I don’t.</p>
+</div><div><p class="m muted" style="margin-bottom:.75rem">Things I’ve written, by awareness day</p><div class="film"><ul><li><span class="m date">Feb</span><span class="d">LGBT+ History Month</span><a href="https://groundedhr.co.uk/how-to-be-an-ally">How To Be An Ally In A Shifting Employer <span style="white-space:nowrap">Landscape<span aria-hidden="true" style="display:inline-block;margin-left:.3em;font-size:.7em">↗</span></span></a></li>
+<li><span class="m date">Feb</span><span class="d">Eating Disorders Awareness Week</span><a href="https://abiverde.substack.com/p/eating-disorders-awareness-week">Eating Disorders Awareness <span style="white-space:nowrap">Week<span aria-hidden="true" style="display:inline-block;margin-left:.3em;font-size:.7em">↗</span></span></a></li>
+<li><span class="m date">08 Mar</span><span class="d">International Women’s Day</span><a href="https://medium.com/@abiverde/on-privilege-international-womens-day-2026-86f48a066c78">On Privilege: International Women’s Day <span style="white-space:nowrap">2026<span aria-hidden="true" style="display:inline-block;margin-left:.3em;font-size:.7em">↗</span></span></a></li>
+<li><span class="m date">31 Mar</span><span class="d">Trans Day of Visibility</span><a href="https://medium.com/@abiverde/im-visible-because-others-can-t-be-tdov-2026-b7aa259d6065">I’m Visible Because Others Can’t Be: TDoV <span style="white-space:nowrap">2026<span aria-hidden="true" style="display:inline-block;margin-left:.3em;font-size:.7em">↗</span></span></a></li>
+<li><span class="m date">02 Apr</span><span class="d">World Autism Awareness Day</span><a href="https://www.linkedin.com/pulse/world-autism-awareness-day-2026-abigail-green-aw0ye/">World Autism Awareness Day <span style="white-space:nowrap">2026<span aria-hidden="true" style="display:inline-block;margin-left:.3em;font-size:.7em">↗</span></span></a></li>
+<li><span class="m date">Jun</span><span class="d">Pride Month</span><a href="https://groundedhr.co.uk/musings-of-a-trans-woman-in-tech">Musings of a Trans Woman in <span style="white-space:nowrap">Tech<span aria-hidden="true" style="display:inline-block;margin-left:.3em;font-size:.7em">↗</span></span></a></li>
 </ul>
-</div></section>
+</div></div></section>
 <div class="w star" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 10 10"><path d="M5 0 6 4 10 5 6 6 5 10 4 6 0 5 4 4Z" fill="currentColor"></path></svg></div>
 <section class="w section split"><div class="stack" style="--gap:1rem"><p class="m tag">Track 02 · Engineering</p>
 <h2>Coding standards, observability, and AI</h2>
-<p>I speak about what I know from my own work. Most of my talks are about how to tell whether software can be trusted, and what to check before you rely on it.</p>
+<p>I build robust, maintainable systems that perform at scale, and share what I find along the way. Opinions are my own (and I have many).</p>
 </div><div><ul class="lines"><li class="row"><div style="flex:1 1 20rem"><h3 class="h-row">At Least It’s Not Slop</h3>
-<p class="muted">What I Learned Building An AI Clone Of Myself</p>
-</div><span class="m"><a href="https://speakerdeck.com/abiverde/abigreen-mxldn-at-least-it-s-not-slop-dot-pptx">Slides<span class="vh">: At Least It’s Not Slop</span> ↗</a></span></li>
+<p class="muted">What I Learned Building An AI Clone Of Myself</p><p class="m muted">Mx:LDN · Nov 2026</p>
+</div><span class="m"><a href="https://speakerdeck.com/abiverde/abigreen-mxldn-at-least-it-s-not-slop-dot-pptx">Slides<span class="vh">: At Least It’s Not Slop</span><span aria-hidden="true" style="display:inline-block;margin-left:.4em">↗</span></a></span></li>
 <li class="row"><div style="flex:1 1 20rem"><h3 class="h-row">Did It Sync, or Did It Just Not Error?</h3>
-<p class="muted">Building Observable Data Pipelines</p>
-</div><span class="m"><a href="https://speakerdeck.com/abiverde/did-it-sync-or-did-it-just-not-error-building-observable-data-pipelines">Slides<span class="vh">: Did It Sync, or Did It Just Not Error?</span> ↗</a></span></li>
+<p class="muted">Building Observable Data Pipelines</p><p class="m muted">Meet Magento Czech · Aug 2026</p>
+</div><span class="m"><a href="https://speakerdeck.com/abiverde/did-it-sync-or-did-it-just-not-error-building-observable-data-pipelines">Slides<span class="vh">: Did It Sync, or Did It Just Not Error?</span><span aria-hidden="true" style="display:inline-block;margin-left:.4em">↗</span></a></span></li>
 <li class="row"><div style="flex:1 1 20rem"><h3 class="h-row">Good Extension, Bad Extension</h3>
-<p class="muted">How To Tell The Difference Before It’s Too Late</p>
-</div><span class="m"><a href="https://medium.com/@abiverde/conference-talk-good-extension-bad-extension-how-to-tell-the-difference-before-its-too-late-823d0a0ba9c6">Write-up<span class="vh">: Good Extension, Bad Extension</span> ↗</a> · <a href="https://speakerdeck.com/abiverde/good-extension-bad-extension-how-to-tell-the-difference-before-its-too-late">Slides<span class="vh">: Good Extension, Bad Extension</span> ↗</a></span></li>
+<p class="muted">How To Tell The Difference Before It’s Too Late</p><p class="m muted">Meet Magento Netherlands · Nov 2025</p>
+</div><span class="m"><a href="https://medium.com/@abiverde/conference-talk-good-extension-bad-extension-how-to-tell-the-difference-before-its-too-late-823d0a0ba9c6">Write-up<span class="vh">: Good Extension, Bad Extension</span><span aria-hidden="true" style="display:inline-block;margin-left:.4em">↗</span></a> · <a href="https://speakerdeck.com/abiverde/good-extension-bad-extension-how-to-tell-the-difference-before-its-too-late">Slides<span class="vh">: Good Extension, Bad Extension</span><span aria-hidden="true" style="display:inline-block;margin-left:.4em">↗</span></a></span></li>
 </ul></div></section>
 <div class="w star" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 10 10"><path d="M5 0 6 4 10 5 6 6 5 10 4 6 0 5 4 4Z" fill="currentColor"></path></svg></div>
 <section class="w section split"><div class="stack" style="--gap:1rem"><p class="m tag">Track 03 · Projects</p>
-<h2>A security digest and open source</h2>
-</div><div><ul class="lines"><li><a class="h-row d" href="/advent/">Breach Advent Calendar</a></li>
-<li><a class="h-row d" href="https://github.com/abiverderci">Open source</a></li>
+<h2>Side projects, hyperfixations, and special interests</h2><p>A doom pile of miscellanea that I’m proud of.</p>
+</div><div><ul class="lines"><li><a class="h-row d" href="/advent/">Security Advent Calendar</a><p class="muted">A December of security news. Every door hides something that already happened.</p></li>
+<li><a class="h-row d" href="https://github.com/abiverderci">Open <span style="white-space:nowrap">source<span aria-hidden="true" style="display:inline-block;margin-left:.3em;font-size:.7em">↗</span></span></a><p class="muted">Code I’ve built or contributed to, left out for anyone to borrow.</p></li>
 </ul></div></section>
 <section class="tear dark"><div class="w split closing" style="padding-block:5.5rem 3rem"><div class="stack"><h2>About</h2>
-<p class="lead">I’m a queer, neurodivergent trans woman, which is where the advocacy comes from.</p>
-</div><div class="stack" id="book"><h2>Book Abi</h2>
-<p class="lead">Tell me the date, the audience, any access needs, and what you want them to do differently afterwards. I’ll reply with availability and a fee.</p>
+<p class="lead">Away from the keyboard, I’m a parent and an unapologetic geek. You’ll usually find me in Minecraft, behind a camera, or deep in anything sci-fi.</p>
+</div><div class="stack" id="book"><h2>Work with me</h2>
+<p class="lead">Need a talk, a workshop, or an article? Tell me who it’s for, when you need it, any access needs, and what you want people to do differently afterwards. I’ll tell you if I’m your person (and I’ll probably have ideas either way).</p>
 <a class="d h-row" href="mailto:abiverderci@gmail.com">abiverderci@gmail.com</a></div></div></section>
 </main>
-<footer class="foot"><div class="w m"><div class="chips" role="group" aria-label="Display settings" data-toggles hidden><button type="button" class="chip m" data-toggle="theme" aria-pressed="true">Umbra theme<span aria-hidden="true">: <span data-state>on</span></span></button><button type="button" class="chip m" data-toggle="reader" aria-pressed="false">Reader<span aria-hidden="true">: <span data-state>off</span></span></button></div><div class="links"><a href="mailto:abiverderci@gmail.com">abiverderci@gmail.com</a><a href="https://www.linkedin.com/in/abiverde">LinkedIn</a><a href="https://github.com/abiverderci">GitHub</a><a href="https://speakerdeck.com/abiverde">Speaker Deck</a><a href="https://medium.com/@abiverde">Medium</a><a href="https://abiverde.substack.com/">Substack</a></div><p>Independent speaking, writing, and advocacy — views are my own.</p>
-<p>Last built 24 Dec 2026</p>
-</div></footer>
+<footer class="foot"><div class="w m"><div class="chips" id="display" tabindex="-1" role="group" aria-label="Display settings" data-toggles hidden><button type="button" class="chip m" data-theme-choice="umbra" aria-pressed="false">Umbra · dark</button><button type="button" class="chip m" data-theme-choice="lumen" aria-pressed="false">Lumen · light</button><button type="button" class="chip m" data-toggle="reader" aria-pressed="false">Easier reading<span aria-hidden="true">: <span data-state>off</span></span></button></div><div class="links"><a href="mailto:abiverderci@gmail.com">abiverderci@gmail.com</a><a href="https://www.linkedin.com/in/abiverde">LinkedIn</a><a href="https://github.com/abiverderci">GitHub</a><a href="https://speakerdeck.com/abiverde">Speaker Deck</a><a href="https://medium.com/@abiverde">Medium</a><a href="https://abiverde.substack.com/">Substack</a></div><p>Independent speaking, writing, and advocacy — views are my own.</p><p>I don’t use cookies, because your privacy is more important than my metrics.</p>
+<img class="sig" src="/assets/img/abi-mark-umbra.svg" alt="Abi" width="56" height="48"></div></footer>
 </body></html>

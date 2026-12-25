@@ -1,0 +1,51 @@
+name: Monitor abiver.de
+
+on:
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check pages, redirect, and certificate
+        run: |
+          failed=0
+
+          fail() {
+            echo "::error::$1"
+            failed=1
+          }
+
+          status() {
+            curl -sS -o /dev/null --max-time 30 --retry 2 -w '%{http_code}' "$1" || true
+          }
+
+          expect() {
+            actual=$(status "$2")
+            [ "$actual" = "$1" ] || fail "$2 returned $actual, expected $1"
+          }
+
+          expect 200 https://abiver.de/
+          expect 200 https://abiver.de/advent/
+          expect 200 https://abiver.de/robots.txt
+          expect 200 https://abiver.de/sitemap.xml
+          expect 404 "https://abiver.de/no-such-page-$GITHUB_RUN_ID"
+
+          redirect=$(curl -sS -o /dev/null --max-time 30 --retry 2 -w '%{http_code} %{redirect_url}' http://abiver.de/ || true)
+          case "$redirect" in
+            "301 https://abiver.de/" | "308 https://abiver.de/") ;;
+            *) fail "http://abiver.de/ gave '$redirect', expected a permanent redirect to https://abiver.de/" ;;
+          esac
+
+          echo | openssl s_client -connect abiver.de:443 -servername abiver.de 2>/dev/null \
+            | openssl x509 -noout -checkend $((14 * 24 * 60 * 60)) \
+            || fail "The abiver.de certificate expires within 14 days, or could not be read"
+
+          exit "$failed"
